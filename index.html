@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amon Tot — Data Scientist</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --accent: #7c6af7;
+    --accent2: #a78bfa;
+    --teal: #2dd4bf;
+    --amber: #fbbf24;
+    --text: #f0eeff;
+    --muted: #8b8aaa;
+    --dim: #4a4968;
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.25rem 3rem;
+    backdrop-filter: blur(20px);
+    background: rgba(10,10,15,0.8);
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--accent2); }
+
+  nav ul {
+    display: flex; gap: 2rem; list-style: none;
+  }
+
+  nav a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+
+  nav a:hover { color: var(--accent2); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,106,247,0.15) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    pointer-events: none;
+  }
+
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(45,212,191,0.08) 0%, transparent 70%);
+    bottom: 0; left: 200px;
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--teal);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 24px; height: 1px;
+    background: var(--teal);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.25rem;
+  }
+
+  h1 .name-last {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(167,139,250,0.6);
+  }
+
+  .hero-tagline {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1rem, 2.5vw, 1.35rem);
+    color: var(--muted);
+    font-weight: 400;
+    margin-top: 1rem;
+    margin-bottom: 2.5rem;
+    max-width: 520px;
+  }
+
+  .hero-tagline strong {
+    color: var(--accent2);
+    font-weight: 500;
+  }
+
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--accent);
+    color: #fff;
+    padding: 0.75rem 1.75rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    border: 0.5px solid var(--border2);
+    color: var(--muted);
+    padding: 0.75rem 1.75rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 3rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+
+  .hero-scroll::after {
+    content: '';
+    display: block;
+    width: 40px; height: 1px;
+    background: var(--dim);
+  }
+
+  /* SECTION */
+  section {
+    position: relative;
+    padding: 6rem 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 80px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 3rem;
+    line-height: 1.1;
+  }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .about-text p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    margin-bottom: 1.25rem;
+  }
+
+  .about-text p strong { color: var(--text); font-weight: 500; }
+
+  .about-links {
+    display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap;
+  }
+
+  .social-link {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-decoration: none;
+    border: 0.5px solid var(--border);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+
+  .social-link:hover { color: var(--accent2); border-color: var(--accent2); }
+
+  .about-stats {
+    display: flex; flex-direction: column; gap: 1.25rem;
+  }
+
+  .stat-item {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    display: flex; align-items: center; gap: 1.25rem;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent2);
+    min-width: 60px;
+  }
+
+  .stat-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .stat-desc strong { color: var(--text); display: block; font-size: 0.95rem; }
+
+  /* SKILLS */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .skill-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .skill-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+  .skill-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .skill-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+
+  .skill-tags {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+  }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 3px;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 0.5px solid var(--border);
+    letter-spacing: 0.03em;
+  }
+
+  .tag.accent { background: rgba(124,106,247,0.12); color: var(--accent2); border-color: rgba(124,106,247,0.25); }
+  .tag.teal { background: rgba(45,212,191,0.1); color: var(--teal); border-color: rgba(45,212,191,0.2); }
+
+  /* PROJECTS */
+  .projects-list {
+    display: flex; flex-direction: column; gap: 2rem;
+  }
+
+  .project-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem 2.5rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+    align-items: start;
+    transition: border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .project-card:hover { border-color: var(--border2); }
+  .project-card:hover::before { opacity: 1; }
+
+  .project-card.featured::before { opacity: 1; background: var(--teal); }
+
+  .project-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+
+  .project-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .project-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--teal);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .project-desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+    max-width: 600px;
+  }
+
+  .project-metrics {
+    display: flex; gap: 1.5rem; margin-bottom: 1.25rem; flex-wrap: wrap;
+  }
+
+  .metric {
+    display: flex; flex-direction: column;
+  }
+
+  .metric-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  .metric-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--dim);
+    letter-spacing: 0.05em;
+  }
+
+  .project-tech {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+  }
+
+  .project-links {
+    display: flex; flex-direction: column; gap: 0.6rem; flex-shrink: 0;
+  }
+
+  .proj-link {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-decoration: none;
+    border: 0.5px solid var(--border);
+    padding: 0.45rem 0.9rem;
+    border-radius: 4px;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .proj-link:hover { color: var(--accent2); border-color: var(--accent2); }
+  .proj-link.primary { color: var(--accent2); border-color: rgba(124,106,247,0.3); }
+
+  /* CONTACT */
+  .contact-inner {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    padding: 3.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-inner::before {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,106,247,0.12) 0%, transparent 70%);
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .contact-inner h2 {
+    margin-bottom: 1rem;
+  }
+
+  .contact-inner p {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 2.5rem;
+    max-width: 480px;
+    margin-left: auto; margin-right: auto;
+  }
+
+  .contact-links {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 0.5px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--dim);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* DIVIDER */
+  .full-divider {
+    width: 100%;
+    height: 0.5px;
+    background: var(--border);
+  }
+
+  /* SCROLL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    nav ul { gap: 1.25rem; }
+    .hero, section { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .project-card { grid-template-columns: 1fr; }
+    .project-links { flex-direction: row; }
+    .contact-inner { padding: 2rem 1.5rem; }
+    footer { flex-direction: column; text-align: center; }
+    h1 { font-size: 3rem; }
+  }
+
+  @media (max-width: 480px) {
+    nav ul { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">AT<span>.</span></a>
+  <ul>
+    <li><a href="#about">about</a></li>
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="hero-tag">Data Scientist & ML Engineer</div>
+
+  <h1>
+    AMON<br>
+    <span class="name-last">TOT</span>
+  </h1>
+
+  <p class="hero-tagline">
+    Turning raw data into <strong>clear decisions</strong>.<br>
+    Building end-to-end ML systems that work in the real world.
+  </p>
+
+  <div class="hero-cta">
+    <a href="#projects" class="btn-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      View my projects
+    </a>
+    <a href="#contact" class="btn-ghost">Get in touch</a>
+  </div>
+
+  <div class="hero-scroll">scroll to explore</div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">01 — about</div>
+  <h2>Who I am</h2>
+
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>
+        I'm <strong>Amon Tot</strong>, a Data Scientist from <strong>Karen, Nairobi</strong> with a Computer Science background from JKUAT, specialised in Data Science and Machine Learning.
+      </p>
+      <p>
+        I'm driven by one goal: to <strong>perfect my craft</strong> and collaborate with brilliant minds who are using data to solve meaningful problems. From building ML pipelines to making models explainable, I care about the full journey — not just the accuracy score.
+      </p>
+      <p>
+        Currently sharpening my skills in end-to-end ML engineering, data storytelling, and deploying production-ready models.
+      </p>
+
+      <div class="about-links">
+        <a href="https://www.linkedin.com/in/amontot" target="_blank" class="social-link">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+          LinkedIn
+        </a>
+        <a href="https://github.com/amonthecreator" target="_blank" class="social-link">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
+          GitHub
+        </a>
+        <a href="mailto:amon.kigen@students.jkuat.ac.ke" class="social-link">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Email
+        </a>
+      </div>
+    </div>
+
+    <div class="about-stats reveal">
+      <div class="stat-item">
+        <div class="stat-num">2</div>
+        <div class="stat-desc">
+          <strong>End-to-End Projects</strong>
+          Industry-level ML pipelines built and deployed
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3+</div>
+        <div class="stat-desc">
+          <strong>Core Tools</strong>
+          Python · SQL · Power BI
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">JKUAT</div>
+        <div class="stat-desc">
+          <strong>Computer Science</strong>
+          Specialised in Data Science
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">02 — skills</div>
+  <h2>What I work with</h2>
+
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <div class="skill-icon">🐍</div>
+      <h3>Languages & Data</h3>
+      <div class="skill-tags">
+        <span class="tag accent">Python</span>
+        <span class="tag accent">SQL</span>
+        <span class="tag">pandas</span>
+        <span class="tag">numpy</span>
+        <span class="tag">Jupyter</span>
+      </div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-icon">🤖</div>
+      <h3>Machine Learning</h3>
+      <div class="skill-tags">
+        <span class="tag accent">scikit-learn</span>
+        <span class="tag accent">XGBoost</span>
+        <span class="tag">CatBoost</span>
+        <span class="tag">Random Forest</span>
+        <span class="tag">SMOTE</span>
+        <span class="tag">GridSearchCV</span>
+      </div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-icon">📊</div>
+      <h3>Visualisation & BI</h3>
+      <div class="skill-tags">
+        <span class="tag accent">Power BI</span>
+        <span class="tag">seaborn</span>
+        <span class="tag">matplotlib</span>
+        <span class="tag">SHAP</span>
+      </div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-icon">⚙️</div>
+      <h3>MLOps & Deployment</h3>
+      <div class="skill-tags">
+        <span class="tag teal">Flask</span>
+        <span class="tag teal">AWS Elastic Beanstalk</span>
+        <span class="tag teal">GitHub Actions</span>
+        <span class="tag">CI/CD</span>
+        <span class="tag">Docker</span>
+      </div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-icon">🔧</div>
+      <h3>Engineering</h3>
+      <div class="skill-tags">
+        <span class="tag">Modular Pipelines</span>
+        <span class="tag">Data Ingestion</span>
+        <span class="tag">Feature Engineering</span>
+        <span class="tag">EDA</span>
+        <span class="tag">Git</span>
+      </div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-icon">🧠</div>
+      <h3>Model Explainability</h3>
+      <div class="skill-tags">
+        <span class="tag teal">SHAP</span>
+        <span class="tag">Force Plots</span>
+        <span class="tag">Feature Importance</span>
+        <span class="tag">AUC-ROC</span>
+        <span class="tag">F1-Score</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">03 — projects</div>
+  <h2>Work I'm proud of</h2>
+
+  <div class="projects-list">
+
+    <!-- PROJECT 1 -->
+    <div class="project-card featured reveal">
+      <div>
+        <div class="project-number">// 001</div>
+        <h3>Telecom Customer Churn Predictor</h3>
+        <div class="project-type">Classification · Explainability · Imbalanced Data</div>
+        <p class="project-desc">
+          Built a machine learning system to predict which telecom customers are at risk of churning. Worked with 7,043 customer records across 21 features including contract type, payment method, and service usage. Applied SMOTE to handle class imbalance, tuned three models via GridSearch and RandomizedSearch, and used SHAP to make the winning XGBoost model fully explainable — showing exactly why each prediction was made.
+        </p>
+        <div class="project-metrics">
+          <div class="metric">
+            <span class="metric-val">0.828</span>
+            <span class="metric-label">AUC-ROC</span>
+          </div>
+          <div class="metric">
+            <span class="metric-val">0.61</span>
+            <span class="metric-label">F1-Score</span>
+          </div>
+          <div class="metric">
+            <span class="metric-val">7,043</span>
+            <span class="metric-label">Records</span>
+          </div>
+          <div class="metric">
+            <span class="metric-val">3</span>
+            <span class="metric-label">Models Compared</span>
+          </div>
+        </div>
+        <div class="project-tech">
+          <span class="tag">Python</span>
+          <span class="tag">XGBoost</span>
+          <span class="tag">scikit-learn</span>
+          <span class="tag">SHAP</span>
+          <span class="tag">SMOTE</span>
+          <span class="tag">pandas</span>
+          <span class="tag">seaborn</span>
+        </div>
+      </div>
+      <div class="project-links">
+        <a href="https://github.com/amonthecreator" target="_blank" class="proj-link primary">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+
+    <!-- PROJECT 2 -->
+    <div class="project-card reveal">
+      <div>
+        <div class="project-number">// 002</div>
+        <h3>Student Performance Predictor</h3>
+        <div class="project-type">Regression · MLOps · Full Deployment</div>
+        <p class="project-desc">
+          An end-to-end ML engineering project predicting student math scores from demographic and academic features. Built a production-grade modular pipeline covering data ingestion, transformation, and model training. Compared multiple algorithms including CatBoost, Random Forest, and XGBoost. Deployed as a Flask web application on AWS Elastic Beanstalk with a fully automated CI/CD pipeline via GitHub Actions.
+        </p>
+        <div class="project-metrics">
+          <div class="metric">
+            <span class="metric-val">AWS</span>
+            <span class="metric-label">Deployment</span>
+          </div>
+          <div class="metric">
+            <span class="metric-val">CI/CD</span>
+            <span class="metric-label">GitHub Actions</span>
+          </div>
+          <div class="metric">
+            <span class="metric-val">6+</span>
+            <span class="metric-label">Models Evaluated</span>
+          </div>
+        </div>
+        <div class="project-tech">
+          <span class="tag">Python</span>
+          <span class="tag">Flask</span>
+          <span class="tag">CatBoost</span>
+          <span class="tag">scikit-learn</span>
+          <span class="tag">AWS EBS</span>
+          <span class="tag">GitHub Actions</span>
+          <span class="tag">pandas</span>
+        </div>
+      </div>
+      <div class="project-links">
+        <a href="https://github.com/amonthecreator/mlproject" target="_blank" class="proj-link primary">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">04 — contact</div>
+
+  <div class="contact-inner reveal">
+    <h2>Let's build something together</h2>
+    <p>Open to collaborations, research opportunities, and roles in data science and ML engineering. Don't hesitate to reach out.</p>
+
+    <div class="contact-links">
+      <a href="mailto:amon.kigen@students.jkuat.ac.ke" class="btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        amon.kigen@students.jkuat.ac.ke
+      </a>
+      <a href="https://www.linkedin.com/in/amontot" target="_blank" class="btn-ghost">
+        LinkedIn Profile →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2026 Amon Tot</span>
+  <span>Built with HTML · CSS · JavaScript</span>
+  <a href="https://github.com/amonthecreator" target="_blank" style="color: var(--dim); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--accent2)'" onmouseout="this.style.color='var(--dim)'">github.com/amonthecreator</a>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Stagger siblings in same parent
+  document.querySelectorAll('.skills-grid, .projects-list, .about-stats').forEach(grid => {
+    grid.querySelectorAll('.reveal').forEach((el, i) => {
+      el.style.transitionDelay = `${i * 0.07}s`;
+    });
+  });
+
+  // Active nav highlight on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a[href^="#"]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === `#${current}` ? 'var(--accent2)' : '';
+    });
+  });
+</script>
+</body>
+</html>
